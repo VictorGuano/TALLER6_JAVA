@@ -1,0 +1,70 @@
+<%@ page pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%-- Estructura de la aplicación: menú lateral por perfil + barra superior con usuario y temporizador --%>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<div class="app">
+    <aside class="lateral">
+        <a class="marca text-white" href="${ctx}/inicio" style="text-decoration:none">
+            <img src="${ctx}/img/logo-sigh.svg" alt="">
+            <div>
+                <div class="marca-nombre">SIGH</div>
+                <div class="marca-sub">Monster Salud</div>
+            </div>
+        </a>
+        <a class="menu-enlace ${activo == 'INICIO' ? 'activo' : ''}" href="${ctx}/inicio">
+            <i class="bi bi-house-door"></i> Inicio
+        </a>
+        <%-- Taller 6: menú dinámico por perfil. ${menu} trae solo las secciones (subsistemas) en las que
+             el perfil tiene al menos una opción vigente; dentro de cada sección se separan los grupos
+             (Adm. Tablas Básicas, Procesos, Reportes). La última sección, Opciones propias, es libre. --%>
+        <nav class="menu-dinamico" aria-label="Menú principal">
+        <c:forEach var="sistema" items="${menu}">
+            <details class="menu-seccion ${sistema.codigo == 'PRO' ? 'menu-propias' : ''}"
+                     ${sistema.contiene(activo) || activo == 'INICIO' ? 'open' : ''}>
+                <summary class="menu-grupo">
+                    <i class="bi ${sistema.icono}"></i>
+                    <span><c:out value="${sistema.descripcion}"/></span>
+                    <span class="menu-cuenta">${sistema.opciones.size()}</span>
+                </summary>
+                <c:set var="grupoActual" value=""/>
+                <c:forEach var="op" items="${sistema.opciones}">
+                    <c:if test="${op.grupo != grupoActual and sistema.codigo != 'PRO'}">
+                        <div class="menu-subgrupo"><c:out value="${op.grupo}"/></div>
+                        <c:set var="grupoActual" value="${op.grupo}"/>
+                    </c:if>
+                    <a class="menu-enlace ${activo == op.codigo ? 'activo' : ''}" href="${ctx}${op.url}"
+                       title="Opción ${op.codigo}">
+                        <i class="bi ${op.icono}"></i> <c:out value="${op.descripcion}"/>
+                    </a>
+                </c:forEach>
+            </details>
+        </c:forEach>
+        </nav>
+        <div class="lateral-pie">
+            Sistema Integral de Gestión Hospitalaria<br>Hospital General Monster Salud · GR07
+        </div>
+    </aside>
+
+    <div class="contenido">
+        <header class="barra-superior">
+            <h1 class="titulo">${titulo}</h1>
+            <div class="d-flex align-items-center flex-wrap" style="gap:14px">
+                <span class="temporizador" id="temporizador" data-segundos="${pageContext.session.maxInactiveInterval}"
+                      title="La sesión se cierra tras este tiempo de inactividad">
+                    <i class="bi bi-hourglass-split"></i> <span>15:00</span>
+                </span>
+                <div class="usuario-chip">
+                    <span class="avatar"><c:out value="${sessionScope.usuarioSesion.iniciales}"/></span>
+                    <div>
+                        <strong><c:out value="${sessionScope.usuarioSesion.nombreCompleto}"/></strong>
+                        <span><c:out value="${sessionScope.usuarioSesion.codigoUsuario}"/> · <c:out value="${sessionScope.usuarioSesion.perfilesTexto}"/></span>
+                    </div>
+                </div>
+                <form method="post" action="${ctx}/logout" class="m-0">
+                    <button class="btn btn-suave btn-sm" type="submit">
+                        <i class="bi bi-box-arrow-right mr-1"></i> Cerrar sesión
+                    </button>
+                </form>
+            </div>
+        </header>
+        <main class="pagina">

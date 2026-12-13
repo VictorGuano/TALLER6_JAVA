@@ -1,0 +1,60 @@
+========================================================================
+              CREDENCIALES DE PRUEBA - SIGH MONSTER SALUD (GR07)
+              Taller 6: Menú dinámico por perfil - Java / MySQL
+========================================================================
+
+Base de datos
+------------------------------------------------------------------------
+- Motor:     MySQL / MariaDB (XAMPP)
+- Host:      localhost   Puerto: 3307
+- Esquema:   bd_monster_gr07  (se crea solo al arrancar la aplicación)
+- Usuario:   root        Contraseña: (vacía, la de XAMPP)
+- Scripts:   01. DDL/DDL_MySQL_GR07.sql  ->  02. DML/DML_MySQL_GR07.sql
+  (opcionales: Hibernate crea las tablas y DatosInicialesConfig
+   carga los mismos datos en cada arranque con INSERT IGNORE)
+
+Aplicación
+------------------------------------------------------------------------
+- URL:       http://localhost:8080
+- Contraseña de todos los usuarios semilla: Monster2026
+  (almacenada con SHA-256 en XEUSU_USUAR.XEUSU_PASSWO)
+
+------------------------------------------------------------------------
+1. CUENTAS SEMILLA
+------------------------------------------------------------------------
+ Usuario      Empleado     Perfil                       Uso en el taller
+ -----------  -----------  ---------------------------  ------------------------------
+ admin        EMP0000001   ADM  Administrador           Asigna opciones a los perfiles
+ mtorres      EMP0000002   MED  Médico                  Ver menú reducido
+ aguerrero    EMP0000003   ENF  Enfermero               Ver menú reducido
+ landrade     EMP0000004   FAR  Farmacéutico            Ver menú reducido
+ pcardenas    EMP0000005   (sin perfil)                 Probar login sin perfil
+ dmolina      EMP0000006   (sin perfil)                 Probar login sin perfil
+
+------------------------------------------------------------------------
+2. FLUJO DE PRUEBA
+------------------------------------------------------------------------
+1) Ingresar como admin -> Seguridad -> Administrar perfiles.
+2) Elegir un perfil (ej. MED) y marcar en el árbol
+   Subsistema > Grupo > Opción > Acción CRUD.
+3) Guardar. Las opciones desmarcadas no se borran: se les pone
+   XEOXP_FECRET (fecha de retiro) para conservar el historial.
+4) Cerrar sesión y entrar como mtorres: el menú muestra solo lo asignado.
+   Las pantallas aún no construidas abren "En construcción".
+5) Toda persona con la opción S008 puede cambiar su contraseña
+   en Seguridad -> Cambiar contraseña.
+
+------------------------------------------------------------------------
+3. PRUEBA DEL MENÚ DINÁMICO (TALLER 6)
+------------------------------------------------------------------------
+1) Ingresar como admin: el menú muestra las secciones PERSONAL,
+   FINANZAS, SEGURIDAD, GESTIÓN HOSPITALARIA y OPCIONES PROPIAS,
+   cada una con sus grupos (Adm. Tablas Básicas, Procesos, Reportes).
+2) Ingresar como mtorres (MED): solo aparece OPCIONES PROPIAS
+   (Cambiar contraseña es de libre acceso para todo usuario).
+3) Como admin, en Administrar perfiles > MED marcar
+   Personal > Mantenimiento de empleados y Guardar.
+4) Recargar la página de mtorres: aparece la sección PERSONAL con
+   esa sola opción. Al retirarla, la sección desaparece.
+5) Como mtorres escribir /seguridad/usuarios en la barra:
+   el sistema responde "Acceso denegado" (HTTP 403).
